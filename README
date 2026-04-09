@@ -1,0 +1,66 @@
+
+## Group Information
+
+We do not have a group number
+- Bellamy (joh22439)
+- Bernie (nnadi014)
+
+
+## Individual Contributions
+- Bellamy: Producer
+- Bellamy: Main
+- Bernie: Consumer
+
+## Design Logic
+We implement the producer-consumer design outlined in the writeup with 1 producer, N consumers, and condition variables plus a mutex.
+
+
+some pseudocode:
+```
+main:
+  parse N
+  load weights
+  create 1 producer and N consumers
+  join producer + all consumers
+  print predictions, accuracy, time
+
+producer:
+  for each image:
+    read image + label
+    lock; while full wait(not_full)
+    enqueue task (is_last=0)
+    signal(not_empty); unlock
+  repeat N times:
+    enqueue signal_to_consumers (is_last=1)
+
+consumer:
+  loop:
+    lock; while empty wait(not_empty)
+    dequeue task
+    signal(not_full); unlock
+    if is_last: exit loop
+    compute scores = image * weights
+    prediction = argmax(scores)
+    store prediction + ground truth
+```
+
+
+## Performance Summary
+- `BUFFER_SIZE=10000` (`make test`)
+- 1 worker: 0.0816s, 86.49%
+- 4 workers: 0.0309s, 86.49%
+- 8 workers: 0.0399s, 86.49%
+- `BUFFER_SIZE=100` (`make test_extra`)
+- 1 worker: 0.1023s, 86.49%
+- 4 workers: 0.0325s, 86.49%
+- 8 workers: 0.0360s, 86.49%
+
+## Performance Analysis
+- Accuracy is consistent on all rounds
+- 4 workers were the fastest, but 8 was slower, likely due to lock contention, context-switching, and other overhead.
+- Our bounded buffer is correct and deadlock free.
+
+## Extra Credit Declaration
+
+- Implemented bounded buffer synchronization with `not_full` wait and signal.
+- Verified with `make test_extra`.
